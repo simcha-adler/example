@@ -1,1 +1,230 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ניהול חברת בנייה – הדגמה</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b2430;--mu:#6b7686;--bd:#e3e6ea;--pr:#e8820c;--ok:#1f9d55;--bad:#d64545;--warn:#d9a010;--hd:#1b2a41;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#19212c;--tx:#e8ecf1;--mu:#93a0b2;--bd:#2a3442;--hd:#0b1017;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151c;--card:#19212c;--tx:#e8ecf1;--mu:#93a0b2;--bd:#2a3442;--hd:#0b1017;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Arial,sans-serif;line-height:1.5}
+header{background:var(--hd);color:#fff;padding:28px 20px 20px;text-align:center}
+header h1{margin:0 0 6px;font-size:1.7rem}header p{margin:0;opacity:.8}
+.demo{display:inline-block;margin-top:10px;background:var(--pr);color:#fff;font-size:.78rem;padding:2px 10px;border-radius:99px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{flex:0 0 auto;border:0;background:none;color:var(--mu);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
+nav button.on{background:var(--pr);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.kpi b{display:block;font-size:1.7rem}.kpi span{color:var(--mu);font-size:.85rem}
+h2{font-size:1.15rem;margin:4px 0 12px}
+.bar{height:9px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .4s}
+.bar.w i{background:var(--warn)}.bar.b i{background:var(--bad)}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-weight:600}
+.tag{padding:2px 9px;border-radius:99px;font-size:.78rem;color:#fff}.t-ok{background:var(--ok)}.t-bad{background:var(--bad)}.t-w{background:var(--warn)}
+.alert{border-right:4px solid var(--bad);background:var(--card);padding:10px 12px;border-radius:8px;margin-bottom:8px;border:1px solid var(--bd);border-right:4px solid var(--bad)}
+.alert.w{border-right-color:var(--warn)}
+.phone{width:290px;margin:0 auto;border:8px solid var(--hd);border-radius:30px;background:var(--card);padding:14px;min-height:430px}
+.task{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--bd);border-radius:10px;margin:8px 0;cursor:pointer}
+.task.done{opacity:.55;text-decoration:line-through}
+.task input{width:20px;height:20px;accent-color:var(--ok)}
+.btn{background:var(--pr);color:#fff;border:0;border-radius:10px;padding:11px;width:100%;font:inherit;font-weight:600;cursor:pointer}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
+label{display:block;margin:12px 0 4px;font-size:.9rem}input[type=range]{width:100%;accent-color:var(--pr)}
+.big{font-size:2.3rem;color:var(--ok);font-weight:700}
+.sec{display:none}.sec.on{display:block}
+input:not([type=range]):not([type=checkbox]),select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.frm{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.frm label,.rf label{margin:0}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20;padding:12px;overflow:auto}.ov.on{display:flex}
+.md{background:var(--card);border-radius:14px;max-width:780px;width:100%;margin:auto;padding:16px}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.x{border:0;background:var(--bg);color:var(--tx);border-radius:50%;width:32px;height:32px;cursor:pointer}
+.mt{display:flex;gap:4px;overflow-x:auto;margin-bottom:12px;border-bottom:1px solid var(--bd)}.mt button{border:0;background:none;color:var(--mu);padding:8px 12px;font:inherit;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}.mt button.on{color:var(--pr);border-color:var(--pr);font-weight:700}
+.rw{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd);font-size:.92rem}
+.pc:hover{border-color:var(--pr)}tr.dn td{opacity:.5;text-decoration:line-through}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--hd);color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;z-index:30;pointer-events:none}
+.side{position:fixed;left:0;top:42%;z-index:15;writing-mode:vertical-rl;background:var(--pr);color:#fff;border:0;padding:16px 9px;border-radius:0 12px 12px 0;cursor:pointer;font:inherit;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.card{box-shadow:0 1px 3px rgba(0,0,0,.05)}tr.fu td{background:var(--bg)}
+.chip{display:inline-block;margin:2px 0 2px 6px;padding:7px 12px;border:1px solid var(--bd);border-radius:99px;background:var(--bg);color:var(--tx);font:inherit;font-size:.85rem;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<h1>🏗️ כל החברה שלך – במקום אחד</h1>
+<p>פרויקטים, עובדים, חומרים וכסף – בלי וואטסאפ ובלי לזכור הכול בראש</p>
+<span class="demo">הדגמה · כל הנתונים לדוגמה</span>
+</header>
+<nav id="nav"></nav>
+<main>
+<section class="sec" id="s0"></section>
+<section class="sec" id="s1"></section>
+<section class="sec" id="s2"></section>
+<section class="sec" id="s3"></section>
+<section class="sec" id="s4"></section>
+<section class="sec" id="s5"></section>
+<section class="sec" id="s6"></section>
+<section class="sec" id="s7"></section>
+<div class="ov" id="ov" onclick="if(event.target===this)closeM()"><div class="md" id="mdb"></div></div><div id="toast"></div>
+<button class="side" onclick="wOpen()">📱 הדגמה נפרדת: ממשק עובד</button>
+<div class="ov" id="wov" onclick="if(event.target===this)wClose()"><div class="md" id="wbd" style="max-width:900px"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>'₪'+Math.round(n).toLocaleString('he-IL');
+const tabs=['סקירת מנהל','פרויקטים ותמחור','מלאי ומיקומים','עובדים ויעילות','ממשק עובד','כמה זה חוסך'];
+const projects=[
+{n:'סלילת כביש גישה – אזור תעשייה חולון',t:'סלילת כבישים',c:'עיריית חולון',loc:'חולון',v:3900000,b:3400000,s:2650000,p:64,m:'יוסי כהן',cr:14,st:'2026-06-01',en:'2027-01-15',cm:1200000,cl:700000,ce:500000,cs:250000,hr:4120,td:18,tt:27,pl:6,pm:3,pd:2400000,pe:500000,mu:[['אספלט חם','1,850 טון'],['מצע סוג א׳','3,200 טון'],['אבני שפה','1,400 מ״א']]},
+{n:'הנמכות מדרכה לנגישות – רמלה',t:'נגישות והנמכות',c:'עיריית רמלה',loc:'רמלה',v:1050000,b:860000,s:790000,p:58,m:'אבי לוי',cr:8,st:'2026-08-15',en:'2026-12-20',cm:310000,cl:280000,ce:80000,cs:120000,hr:1980,td:31,tt:54,pl:4,pm:2,pd:500000,pe:180000,mu:[['אריחי מישוש','640 מ״ר'],['בטון מוכן','120 מ״ק'],['אבני שפה','380 מ״א']]},
+{n:'ריצוף רחוב הרצל – תל אביב',t:'ריצוף רחובות',c:'עיריית תל אביב',loc:'תל אביב',v:2200000,b:1850000,s:980000,p:49,m:'משה דהן',cr:11,st:'2026-09-10',en:'2027-02-28',cm:480000,cl:310000,ce:90000,cs:100000,hr:2300,td:20,tt:41,pl:8,pm:4,pd:900000,pe:250000,mu:[['אבני ריצוף','2,900 מ״ר'],['חול למצעים','640 טון'],['גרניט מדרכה','600 מ״ר']]},
+{n:'פיתוח שטח – שכונה חדשה, הרצליה',t:'פיתוח לפני בנייה',c:'חברת שיכון ופיתוח',loc:'הרצליה',v:5600000,b:4700000,s:1400000,p:27,m:'דוד מזרחי',cr:16,st:'2026-09-25',en:'2027-06-30',cm:500000,cl:420000,ce:330000,cs:150000,hr:3100,td:12,tt:44,pl:12,pm:5,pd:1200000,pe:600000,mu:[['עפר מיובא','9,500 מ״ק'],['צינורות ניקוז','1,100 מ״א'],['תשתית חשמל','2,300 מ״א']]}];
+let sel=0;
+const stock=[
+{n:'מצע סוג א׳',q:1400,min:800,u:'טון',loc:'אתר חולון'},
+{n:'אבני שפה',q:220,min:400,u:'מ״א',loc:'אתר רמלה'},
+{n:'אבני ריצוף',q:1150,min:600,u:'מ״ר',loc:'אתר ת״א – הרצל'},
+{n:'אריחי מישוש לנגישות',q:90,min:150,u:'מ״ר',loc:'מחסן מרכזי'},
+{n:'מכבש כביש 10 טון',q:1,min:1,u:'יח׳',loc:'אצל שמעון פרץ · חולון'},
+{n:'מכונת חיתוך אספלט',q:2,min:1,u:'יח׳',loc:'אתר הרצליה'}];
+const workers=[
+{n:'יוסי כהן',h:172,t:41,e:96},{n:'אבי לוי',h:168,t:36,e:88},{n:'משה דהן',h:180,t:33,e:74},
+{n:'דוד מזרחי',h:160,t:38,e:91},{n:'שמעון פרץ',h:176,t:29,e:63}];
+let wt=[{t:'פיזור ופילוס מצע – קטע ב׳',d:false},{t:'יציקת אבני שפה – 40 מ״א',d:false},{t:'סימון וצביעת כביש',d:false},{t:'צילום תיעוד לפני אספלט',d:false}];
+const cls=r=>r>1?'b':r>.9?'w':'';
+function render(){
+const tb=projects.reduce((a,p)=>a+p.b,0),ts=projects.reduce((a,p)=>a+p.s,0);
+$('s0').innerHTML=`<div class="grid">
+<div class="card kpi"><b>${projects.length}</b><span>פרויקטים פעילים</span></div>
+<div class="card kpi"><b>${fmt(ts)}</b><span>הוצאות עד היום מתוך ${fmt(tb)}</span></div>
+<div class="card kpi"><b>23</b><span>עובדים בשטח היום</span></div>
+<div class="card kpi"><b style="color:var(--bad)">3</b><span>דורשים את תשומת ליבך</span></div></div>
+<div class="card"><h2>🔔 התראות חכמות</h2>
+<div class="alert"><b>הנמכות מדרכה – רמלה:</b> 92% מהתקציב נוצל, אבל רק 58% מהעבודה הושלמה. חריגה צפויה של כ-₪500,000 והפרויקט צפוי להסתיים בהפסד.</div>
+<div class="alert w"><b>אבני שפה:</b> מלאי נמוך מהמינימום (220 מתוך 400 מ״א). כדאי להזמין.</div>
+<div class="alert w"><b>שמעון פרץ:</b> תפוקה נמוכה ב-30% מהממוצע בשבועיים האחרונים.</div></div>
+<div class="card"><h2>התקדמות כללית</h2>${projects.map(p=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${p.n}</span><b>${p.p}%</b></div><div class="bar"><i style="width:${p.p}%"></i></div></div>`).join('')}</div>`;
+$('s1').innerHTML=`<div class="card tbl"><h2>תקציב מול ביצוע (לחץ על שורה לפרטים מלאים)</h2><table><tr><th>פרויקט</th><th>סוג</th><th>מנהל</th><th>תקציב</th><th>הוצא</th><th>ניצול</th><th>התקדמות</th><th>סטטוס</th></tr>
+${projects.map((p,i)=>{const u=p.s/p.b,risk=u*100>p.p+15;return`<tr style="cursor:pointer;${i===sel?'background:var(--bg)':''}" onclick="sel=${i};render();go(1)"><td><b>${p.n}</b></td><td>${p.t}</td><td>${p.m}</td><td>${fmt(p.b)}</td><td>${fmt(p.s)}</td><td>${Math.round(u*100)}%</td><td style="min-width:120px"><div class="bar ${risk?'b':''}"><i style="width:${p.p}%"></i></div></td><td><span class="tag ${risk?'t-bad':'t-ok'}">${risk?'חריגה':'תקין'}</span></td></tr>`}).join('')}</table></div>
+${detail()}`;
+$('s2').innerHTML=`<div class="card tbl"><h2>איפה כל דבר נמצא, ברגע זה</h2><table><tr><th>פריט</th><th>כמות</th><th>מינימום</th><th>מיקום</th><th>מצב</th></tr>
+${stock.map(s=>{const low=s.q<s.min;return`<tr><td><b>${s.n}</b></td><td>${s.q.toLocaleString()} ${s.u}</td><td>${s.min}</td><td>📍 ${s.loc}</td><td><span class="tag ${low?'t-bad':'t-ok'}">${low?'להזמין':'תקין'}</span></td></tr>`}).join('')}</table></div>
+<div class="card"><p style="margin:0;color:var(--mu)">כל משיכת חומר או כלי נרשמת על שם העובד, בפרויקט ובשעה מסוימים. סוף ל״נעלם לנו ציוד״ ול״הזמנו פעמיים״.</p></div>`;
+$('s3').innerHTML=`<div class="card tbl"><h2>מי עושה כמה – החודש</h2><table><tr><th>עובד</th><th>שעות</th><th>משימות שהושלמו</th><th>יעילות</th></tr>
+${workers.map(w=>`<tr><td><b>${w.n}</b></td><td>${w.h}</td><td>${w.t}</td><td style="min-width:150px"><div style="display:flex;gap:8px;align-items:center"><div class="bar ${w.e<70?'b':w.e<85?'w':''}" style="flex:1"><i style="width:${w.e}%"></i></div><b>${w.e}%</b></div></td></tr>`).join('')}</table></div>
+<div class="card"><p style="margin:0;color:var(--mu)">יעילות = משימות שבוצעו בזמן ובאיכות מול הזמן שהוקצה. מתאים לתגמול הוגן, לשיבוץ נכון, ולזיהוי מי צריך עזרה.</p></div>`;
+const dn=wt.filter(x=>x.d).length,pc=Math.round(dn/wt.length*100);
+$('s4').innerHTML='';
+$('s5').innerHTML=`<div class="two"><div class="card"><h2>חשב את החיסכון שלך</h2>
+<label>מספר עובדים: <b id="vw">25</b></label><input type="range" id="w" min="5" max="150" value="25" oninput="calc()">
+<label>הוצאה חודשית על חומרים: <b id="vm">₪400,000</b></label><input type="range" id="m" min="50000" max="3000000" step="50000" value="400000" oninput="calc()">
+<label>זמן שהמנהל מבזבז על טלפונים והודעות (שעות בשבוע): <b id="vh">20</b></label><input type="range" id="h" min="5" max="50" value="20" oninput="calc()"></div>
+<div class="card" style="text-align:center"><div style="color:var(--mu)">חיסכון חודשי משוער</div><div class="big" id="tot"></div><div id="det" style="color:var(--mu);font-size:.9rem"></div>
+<p style="font-size:.8rem;color:var(--mu)">הערכה לדוגמה: 5% פחות בזבוז/אובדן חומרים, שעה בשבוע לעובד שנחסכת בתיאום, וחצי מזמן הניהול הידני.</p></div></div>`;
+calc();}
+function detail(){const p=projects[sel],D=864e5,a=new Date(p.st),z=new Date(p.en),tot=Math.round((z-a)/D),el=Math.min(tot,Math.round((new Date('2026-11-01')-a)/D)),tp=Math.round(el/tot*100),fc=p.s/p.p*100,mg=p.v-fc,late=p.p<tp-8,
+ks=[['חומרים',p.cm],['שכר עובדים',p.cl],['ציוד וכלים',p.ce],['קבלני משנה',p.cs]],g=(l,v)=>`<div><span style="color:var(--mu)">${l}</span><br><b>${v}</b></div>`;
+return`<div class="card"><h2>📂 ${p.n}</h2><div class="grid" style="margin-bottom:14px">${g('לקוח',p.c)}${g('סוג עבודה',p.t+' · '+p.loc)}${g('מנהל עבודה',p.m+' · '+p.cr+' עובדים')}${g('שווי חוזה',fmt(p.v))}</div>
+<div class="two"><div><h2>⏱ לוח זמנים</h2><div style="font-size:.85rem">זמן שעבר: ${tp}% · התקדמות בפועל: ${p.p}%</div>
+<div class="bar" style="margin:6px 0"><i style="width:${tp}%;background:var(--mu)"></i></div><div class="bar ${late?'w':''}"><i style="width:${p.p}%"></i></div>
+<p style="font-size:.9rem">${p.st.split('-').reverse().join('/')} – ${p.en.split('-').reverse().join('/')} · נותרו ${tot-el} ימים ${late?'<span class="tag t-w">מתעכב</span>':'<span class="tag t-ok">בלו״ז</span>'}</p>
+<h2>✅ משימות</h2><div class="bar"><i style="width:${p.td/p.tt*100}%"></i></div><p style="font-size:.9rem">${p.td} מתוך ${p.tt} הושלמו · ${p.hr.toLocaleString()} שעות עבודה</p>
+<h2>🧱 חומרים שנצרכו</h2>${p.mu.map(x=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--bd);padding:5px 0"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
+<div><h2>💰 פירוט עלויות</h2>${ks.map(k=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:.9rem"><span>${k[0]}</span><span>${fmt(k[1])} · ${Math.round(k[1]/p.s*100)}%</span></div><div class="bar"><i style="width:${k[1]/p.s*100}%;background:var(--pr)"></i></div></div>`).join('')}
+<div class="card" style="margin:12px 0;text-align:center"><div style="color:var(--mu);font-size:.85rem">תחזית רווח בסיום (לפי קצב ההוצאות)</div><div style="font-size:1.6rem;font-weight:700;color:${mg<0?'var(--bad)':'var(--ok)'}">${fmt(mg)} (${Math.round(mg/p.v*100)}%)</div><div style="font-size:.8rem;color:var(--mu)">עלות צפויה ${fmt(fc)} מול תקציב ${fmt(p.b)}</div></div>
+<h2>🧾 מסמכים וחשבוניות</h2><p style="font-size:.9rem">📐 ${p.pl} תכניות · 📄 ${p.pm} היתרים ואישורים<br>שולם: <b>${fmt(p.pd)}</b> · ממתין לתשלום: <b>${fmt(p.pe)}</b><br>נותר לחיוב: <b>${fmt(p.v-p.pd-p.pe)}</b></p></div></div></div>`}
+function calc(){
+const w=+$('w').value,m=+$('m').value,h=+$('h').value;
+$('vw').textContent=w;$('vm').textContent=fmt(m);$('vh').textContent=h;
+const a=m*.05,b=w*4*60,c=h*4*.5*150;
+$('tot').textContent=fmt(a+b+c);
+$('det').innerHTML=`חומרים: ${fmt(a)} · שעות עובדים: ${fmt(b)} · זמן ניהול: ${fmt(c)}`;}
+function go(i){document.querySelectorAll('.sec').forEach((s,j)=>s.classList.toggle('on',i===j));
+[...$('nav').children].forEach((b,j)=>b.classList.toggle('on',i===j));}
+$('nav').innerHTML=tabs.map((t,i)=>`<button onclick="go(${i})">${t}</button>`).join('');
+render();go(0);
+</script>
+<script>
+detail=()=>'';
+const MO=['יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳','ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני'],NOW=5;
+const mi=d=>{const x=new Date(d);return(x.getFullYear()-2026)*12+x.getMonth()-5};
+const sum=k=>projects.reduce((a,p)=>a+p[k],0),risk=p=>p.s/p.b*100>p.p+15,fcst=p=>p.p>0?p.s/p.p*100:p.b;
+const dt=s=>s.split('-').reverse().join('/'),g=(l,v)=>`<div><span style='color:var(--mu);font-size:.85rem'>${l}</span><br><b>${v}</b></div>`,row=(a,b)=>`<div class='rw'><span>${a}</span><b>${b}</b></div>`;
+const fi=(l,id,t='text',v='')=>`<label>${l}<input id='${id}' type='${t}' value='${v}'></label>`,sl=(l,id,a)=>`<label>${l}<select id='${id}'>${a.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
+let tasks=[{t:'פיזור ופילוס מצע – קטע ב׳',p:0,w:'יוסי כהן',due:'2026-11-04',u:1,d:0},{t:'יציקת אבני שפה – 40 מ״א',p:0,w:'אבי לוי',due:'2026-11-05',u:0,d:0},{t:'התקנת אריחי מישוש – רחוב ויצמן',p:1,w:'משה דהן',due:'2026-11-03',u:1,d:0},{t:'השלמת הנמכות – 12 מעברי חציה',p:1,w:'שמעון פרץ',due:'2026-11-10',u:0,d:0},{t:'הנחת מצע חול לריצוף – קטע א׳',p:2,w:'דוד מזרחי',due:'2026-11-08',u:0,d:0},{t:'חפירת תעלות ניקוז',p:3,w:'דוד מזרחי',due:'2026-11-12',u:0,d:0},{t:'צילום התקדמות שבועי',p:3,w:'יוסי כהן',due:'2026-11-06',u:0,d:1},{t:'סימון וצביעת כביש',p:0,w:'יוסי כהן',due:'2026-11-08',u:0,d:0},{t:'צילום תיעוד לפני אספלט',p:0,w:'יוסי כהן',due:'2026-11-08',u:0,d:0}];
+let inbox=[{from:'שמעון פרץ',k:'חסר חומר',m:'😐 רגיל',t:'חסרים כ-150 מ״א אבני שפה באתר רמלה, ההנמכות מתעכבות',time:'לפני שעה'},{from:'דוד מזרחי',k:'שאלה',m:'😀 יום מצוין',t:'האם להתחיל חפירה בקטע ב׳ לפני אישור הרשות?',time:'אתמול'}];
+let rem=[{t:'מחר 06:30 – התייצבות באתר חולון',d:0},{t:'לצלם את המצע לפני הנחת האספלט',d:0},{t:'דוח שעות – להגיש עד יום חמישי',d:0},{t:'הגיעה משלוח מצע – לאשר קבלה',d:0}];
+const fbk=['יוסי, עבודה מצוינת בקטע א׳ – נקי ובזמן 👏','תודה על הדיווח המסודר של אתמול, ממשיכים כך.'];
+let pi=0,mt=0;
+function openM(h){$('mdb').innerHTML=h;$('ov').classList.add('on')}function closeM(){$('ov').classList.remove('on')}
+function toast(m){const e=$('toast');e.textContent=m;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,2200)}
+function flow(p){const a=Math.max(0,mi(p.st)),z=Math.min(12,Math.max(mi(p.en),NOW)),inc=Array(13).fill(0),exp=Array(13).fill(0),e=Math.min(NOW,z),f=Math.max(NOW+1,a),nf=z-f+1,ne=e-a+1;
+if(ne>0)for(let i=a;i<=e;i++){exp[i]=p.s/ne;inc[i]=p.pd/ne}
+if(nf>0)for(let i=f;i<=z;i++){exp[i]=(fcst(p)-p.s)/nf;inc[i]=(p.v-p.pd)/nf}
+return{inc,exp}}
+const sg=v=>(v<0?'−':'')+fmt(Math.abs(v));
+function cashTable(inc,exp){let c=0,r='';for(let i=0;i<13;i++){c+=inc[i]-exp[i];if(inc[i]<1&&exp[i]<1)continue;const f=i>NOW;
+r+=`<tr class='${f?'fu':''}'><td><b>${MO[i]} ${i<7?2026:2027}</b> ${i===NOW?'<span class="tag t-w">החודש</span>':f?'<span class="tag" style="background:var(--mu)">צפוי</span>':''}</td><td style="color:var(--ok)"><b>+${fmt(inc[i])}</b></td><td style="color:var(--bad)"><b>−${fmt(exp[i])}</b></td><td><b style="color:${c<0?'var(--bad)':'var(--ok)'}">${sg(c)}</b></td></tr>`}
+return `<div class='tbl'><table><tr><th>חודש</th><th>💰 נכנס</th><th>💸 יצא</th><th>נשאר בקופה</th></tr>${r}</table></div><p style='font-size:.82rem;color:var(--mu);margin:6px 0 0'>שורות עם רקע אפור הן הערכה לחודשים הבאים. "נשאר בקופה" מתחשב בכל החודשים עד אותה שורה.</p>`}
+const chart=cashTable;
+function cashCard(){const I=Array(13).fill(0),E=Array(13).fill(0);projects.forEach(p=>{const f=flow(p);f.inc.forEach((v,i)=>{I[i]+=v;E[i]+=f.exp[i]})});
+const cash=sum('pd')-sum('s'),wait=sum('pe'),after=cash+wait;
+const msg=cash<0?`כרגע הוצאנו ${fmt(-cash)} יותר ממה שנכנס. אם הלקוחות ישלמו את החשבוניות הפתוחות (${fmt(wait)}), ${after>=0?'הקופה תחזור לפלוס של '+fmt(after):'עדיין יחסר '+fmt(-after)}.`:`יש כרגע ${fmt(cash)} בקופה, ועוד ${fmt(wait)} צפויים להיכנס מחשבוניות פתוחות.`;
+return`<div class='card'><h2>💸 כסף שנכנס וכסף שיצא</h2><div class='grid' style='margin-bottom:10px'><div class='kpi'><b style='color:var(--ok)'>${fmt(sum('pd'))}</b><span>נכנס עד היום (לקוחות שילמו)</span></div><div class='kpi'><b style='color:var(--bad)'>${fmt(sum('s'))}</b><span>יצא עד היום (הוצאות)</span></div><div class='kpi'><b style='color:${cash<0?'var(--bad)':'var(--ok)'}'>${sg(cash)}</b><span>${cash<0?'חסר בקופה כרגע':'נשאר בקופה כרגע'}</span></div><div class='kpi'><b>${fmt(wait)}</b><span>חשבוניות שעוד לא שולמו לנו</span></div></div><div class='alert ${cash<0?'':'w'}' style='margin-bottom:10px'>${msg}</div>${cashTable(I,E)}</div>`}
+function renderS1(){const bad=projects.filter(risk).length;
+$('s1').innerHTML=`<div class='hd'><h2 style='margin:0'>הפרויקטים שלי</h2><button class='btn' style='width:auto;padding:9px 16px' onclick='projForm()'>➕ הוסף פרויקט</button></div><div class='grid' style='margin-bottom:12px'><div class='card kpi' style='margin:0'><b>${fmt(sum('v'))}</b><span>שווי חוזים</span></div><div class='card kpi' style='margin:0'><b>${fmt(sum('pd'))}</b><span>שולם</span></div><div class='card kpi' style='margin:0'><b>${fmt(sum('pe'))}</b><span>ממתין לגבייה</span></div><div class='card kpi' style='margin:0'><b style='color:${bad?'var(--bad)':'var(--ok)'}'>${bad}</b><span>פרויקטים בחריגה</span></div></div><div class='grid' style='grid-template-columns:repeat(auto-fit,minmax(280px,1fr))'>${projects.map((p,i)=>{const r=risk(p);return`<div class='card pc' onclick='openP(${i})' style='cursor:pointer;margin:0'><div class='hd' style='margin:0'><b>${p.n}</b><span class='tag ${r?'t-bad':'t-ok'}'>${r?'חריגה':'תקין'}</span></div><div style='color:var(--mu);font-size:.85rem;margin:4px 0 10px'>${p.t} · ${p.loc} · ${p.m}</div><div class='rw' style='border:0;padding:0'><span>התקדמות</span><b>${p.p}%</b></div><div class='bar'><i style='width:${p.p}%'></i></div><div class='rw' style='border:0;padding:8px 0 0'><span>תקציב מנוצל</span><b>${Math.round(p.s/p.b*100)}%</b></div><div class='bar ${r?'b':''}'><i style='width:${Math.min(100,p.s/p.b*100)}%'></i></div></div>`}).join('')}</div><p style='color:var(--mu);font-size:.85rem'>לחצו על פרויקט לפרטים מלאים</p>`}
+function openP(i){pi=i;mt=0;pm()}
+function pm(){const p=projects[pi],T=['סקירה','כספים','חומרים','משימות וצוות','מסמכים'];
+openM(`<div class='hd' style='margin-bottom:2px'><h2 style='margin:0'>${p.n}</h2><button class='x' onclick='closeM()'>✕</button></div><div style='color:var(--mu);font-size:.85rem;margin-bottom:10px'>${p.c} · ${p.loc}</div><div class='mt'>${T.map((t,i)=>`<button class='${i===mt?'on':''}' onclick='mt=${i};pm()'>${t}</button>`).join('')}</div>${pb(p)}`)}
+function pb(p){const D=864e5,a=new Date(p.st),z=new Date(p.en),tot=Math.max(1,Math.round((z-a)/D)),el=Math.max(0,Math.min(tot,Math.round((new Date('2026-11-01')-a)/D))),tp=Math.round(el/tot*100),late=p.p<tp-8,fc=fcst(p),mg=p.v-fc,ks=[['חומרים',p.cm],['שכר עובדים',p.cl],['ציוד וכלים',p.ce],['קבלני משנה',p.cs]],k=projects.indexOf(p),pt=tasks.filter(t=>t.p===k);
+if(mt===0)return`<div class='grid' style='margin-bottom:12px'>${g('מנהל עבודה',p.m)}${g('צוות',p.cr+' עובדים')}${g('שווי חוזה',fmt(p.v))}${g('תקציב עלויות',fmt(p.b))}${g('תאריכים',dt(p.st)+' – '+dt(p.en))}${g('נותרו',Math.max(0,tot-el)+' ימים')}</div><div style='font-size:.85rem'>זמן שעבר ${tp}% · התקדמות בפועל ${p.p}% ${late?`<span class='tag t-w'>מתעכב</span>`:`<span class='tag t-ok'>בלו״ז</span>`}</div><div class='bar' style='margin:6px 0'><i style='width:${tp}%;background:var(--mu)'></i></div><div class='bar ${late?'w':''}'><i style='width:${p.p}%'></i></div><div class='card' style='margin:14px 0 0;text-align:center'><div style='color:var(--mu);font-size:.85rem'>תחזית רווח בסיום</div><div style='font-size:1.6rem;font-weight:700;color:${mg<0?'var(--bad)':'var(--ok)'}'>${fmt(mg)} (${p.v?Math.round(mg/p.v*100):0}%)</div><div style='font-size:.8rem;color:var(--mu)'>עלות צפויה ${fmt(fc)} מול תקציב ${fmt(p.b)}</div></div>`;
+if(mt===1){const f=flow(p),inv=p.pd?[['חשבון חלקי 1',p.pd*.6,1],['חשבון חלקי 2',p.pd*.4,1],['חשבון חלקי 3',p.pe,0]]:[];return`<h2>פירוט עלויות</h2>${ks.map(q=>`<div style='margin:8px 0'><div class='rw' style='border:0;padding:0'><span>${q[0]}</span><span>${fmt(q[1])} · ${p.s?Math.round(q[1]/p.s*100):0}%</span></div><div class='bar'><i style='width:${p.s?q[1]/p.s*100:0}%;background:var(--pr)'></i></div></div>`).join('')}<h2 style='margin-top:16px'>תזרים הפרויקט</h2>${chart(f.inc,f.exp)}<h2 style='margin-top:14px'>חשבוניות</h2>${inv.length?inv.map(x=>row('🧾 '+x[0],fmt(x[1])+` <span class='tag ${x[2]?'t-ok':'t-w'}'>${x[2]?'שולם':'ממתין'}</span>`)).join(''):`<p style='color:var(--mu)'>עדיין לא הונפקו חשבוניות</p>`}${row('נותר לחיוב',fmt(p.v-p.pd-p.pe))}`}
+if(mt===2)return`<h2>חומרים שנצרכו</h2>${p.mu.length?p.mu.map(x=>row(x[0],x[1])).join(''):`<p style='color:var(--mu)'>עדיין לא נרשמו חומרים</p>`}${row('עלות חומרים',fmt(p.cm))}${row('עלות ציוד וכלים',fmt(p.ce))}<p style='color:var(--mu);font-size:.85rem'>כל משיכה מהמלאי נרשמת על שם העובד ועל הפרויקט.</p>`;
+if(mt===3)return`<div class='grid'>${g('משימות שהושלמו',p.td+' מתוך '+p.tt)}${g('שעות עבודה',p.hr.toLocaleString())}${g('עלות שעה ממוצעת',p.hr?fmt(p.cl/p.hr):'—')}</div><div class='bar' style='margin:10px 0'><i style='width:${p.tt?p.td/p.tt*100:0}%'></i></div><h2>משימות אחרונות</h2>${pt.length?pt.map(x=>row((x.d?'✅ ':'⬜ ')+x.t,x.w+' · '+dt(x.due))).join(''):`<p style='color:var(--mu)'>אין משימות משויכות עדיין</p>`}<button class='btn' style='margin-top:10px' onclick='taskForm(${k})'>➕ הוסף משימה לפרויקט</button>`;
+const docs=[];for(let i=1;i<=Math.min(p.pl,4);i++)docs.push(['📐','תכנית ביצוע – גיליון '+i]);for(let i=1;i<=Math.min(p.pm,3);i++)docs.push(['📄','היתר / אישור '+i]);
+return`<h2>מסמכים</h2>${docs.length?docs.map(d=>row(d[0]+' '+d[1],'PDF')).join(''):`<p style='color:var(--mu)'>עדיין לא הועלו מסמכים</p>`}<p style='color:var(--mu);font-size:.85rem'>סה״כ ${p.pl} תכניות ו-${p.pm} היתרים. אפשר להעלות תמונות ומסמכים מהשטח ישירות לפרויקט.</p>`}
+function projForm(){openM(`<div class='hd'><h2 style='margin:0'>➕ פרויקט חדש</h2><button class='x' onclick='closeM()'>✕</button></div><div class='frm'>${fi('שם הפרויקט','fn')}${sl('סוג עבודה','ft',['סלילת כבישים','נגישות והנמכות','ריצוף רחובות','פיתוח לפני בנייה','אחר'])}${fi('לקוח','fc')}${fi('מיקום','fl')}${fi('שווי חוזה (₪)','fv','number')}${fi('תקציב עלויות (₪)','fb','number')}${sl('מנהל עבודה','fm',workers.map(w=>w.n))}${fi('מספר עובדים','fr','number','8')}${fi('תחילת עבודה','fs','date','2026-11-15')}${fi('סיום מתוכנן','fe','date','2027-03-31')}</div><button class='btn' style='margin-top:14px' onclick='addP()'>שמור פרויקט</button>`)}
+function addP(){const v=id=>$(id).value,n=v('fn').trim();if(!n||!+v('fv')||!+v('fb')){toast('נא למלא שם, שווי חוזה ותקציב');return}
+projects.push({n,t:v('ft'),c:v('fc')||'—',loc:v('fl')||'—',v:+v('fv'),b:+v('fb'),s:0,p:0,m:v('fm'),cr:+v('fr')||0,st:v('fs'),en:v('fe'),cm:0,cl:0,ce:0,cs:0,hr:0,td:0,tt:0,pl:0,pm:0,pd:0,pe:0,mu:[]});closeM();render();go(1);toast('הפרויקט נוסף ✔')}
+function taskForm(k){openM(`<div class='hd'><h2 style='margin:0'>➕ משימה חדשה</h2><button class='x' onclick='closeM()'>✕</button></div><div class='frm'>${fi('תיאור המשימה','qt')}<label>פרויקט<select id='qp'>${projects.map((p,i)=>`<option value='${i}' ${i===k?'selected':''}>${p.n}</option>`).join('')}</select></label>${sl('שיוך לעובד','qw',workers.map(w=>w.n))}${fi('תאריך יעד','qd','date','2026-11-10')}${sl('עדיפות','qu',['רגילה','דחופה'])}</div><button class='btn' style='margin-top:14px' onclick='addT()'>שמור ושייך</button>`)}
+function addT(){const t=$('qt').value.trim();if(!t){toast('נא למלא תיאור');return}if(new Date($('qd').value).getDay()===6){toast('תאריך היעד חל בשבת, בחרו יום אחר');return}const p=+$('qp').value;tasks.push({t,p,w:$('qw').value,due:$('qd').value,u:$('qu').value==='דחופה'?1:0,d:0});projects[p].tt++;notes.unshift({to:$('qw').value,t:'משימה חדשה: '+t,time:'עכשיו'});closeM();render();go(6);toast('המשימה נוספה והעובד קיבל הודעה ✔')}
+function tg(i){const t=tasks[i];t.d^=1;projects[t.p].td+=t.d?1:-1;render();go(6)}
+function renderM(){const op=tasks.filter(t=>!t.d),pr=['רגילה','דחופה'];
+$('s6').innerHTML=`<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px'><button class='btn' style='width:auto;padding:9px 16px' onclick='projForm()'>➕ פרויקט חדש</button><button class='btn' style='width:auto;padding:9px 16px;background:var(--hd)' onclick='taskForm()'>➕ משימה חדשה</button></div><div class='grid'><div class='card kpi'><b>${op.length}</b><span>משימות פתוחות</span></div><div class='card kpi'><b style='color:var(--bad)'>${op.filter(t=>t.u).length}</b><span>דחופות</span></div><div class='card kpi'><b>${inbox.length}</b><span>הודעות מהשטח</span></div></div><div class='card'><h2>💬 הערה או הודעה לעובד</h2><div class='frm'>${sl('למי','nw',workers.map(w=>w.n))}<label>ההודעה<textarea id='nt' rows='2' placeholder='למשל: עבודה מצוינת, או: נא לצלם לפני האספלט'></textarea></label></div><button class='btn' style='margin-top:10px;width:auto;padding:9px 16px' onclick='mSend("m")'>שליחה לעובד</button>${notes.slice(0,3).map(x=>`<div class='rw'><span>→ <b>${x.to}</b>: ${x.t}</span><span style='color:var(--mu)'>${x.time}</span></div>`).join('')}</div><div class='card'><h2>📥 הודעות מהשטח</h2>${inbox.map(m=>`<div class='alert w'><b>${m.from}</b> · ${m.k} · ${m.m} <span style='color:var(--mu)'>· ${m.time}</span><br>${m.t}</div>`).join('')}</div><div class='card tbl'><h2>משימות ושיוך</h2><table><tr><th></th><th>משימה</th><th>פרויקט</th><th>משויך ל</th><th>יעד</th><th>עדיפות</th></tr>${tasks.map((t,i)=>`<tr class='${t.d?'dn':''}'><td><input type='checkbox' style='width:18px;height:18px' ${t.d?'checked':''} onchange='tg(${i})'></td><td><b>${t.t}</b></td><td>${projects[t.p].n.split(' – ')[0]}</td><td><select onchange='tasks[${i}].w=this.value;renderM()'>${workers.map(w=>`<option ${w.n===t.w?'selected':''}>${w.n}</option>`).join('')}</select></td><td>${dt(t.due)}</td><td><span class='tag ${t.u?'t-bad':'t-ok'}'>${pr[t.u]}</span></td></tr>`).join('')}</table></div><div class='card'><h2>עומס לפי עובד</h2>${workers.map(w=>{const c=op.filter(t=>t.w===w.n).length;return`<div style='margin:8px 0'><div class='rw' style='border:0;padding:0'><span>${w.n}</span><b>${c} משימות</b></div><div class='bar ${c>2?'w':''}'><i style='width:${Math.min(100,c*33)}%'></i></div></div>`}).join('')}</div>`}
+function wxr(){const e=$('wx');if(!e)return;e.innerHTML=`<div class='two'><div class='card'><h2>🔔 תזכורות</h2>${rem.map((r,i)=>`<div class='task ${r.d?'done':''}' onclick='rem[${i}].d^=1;wxr()'><span>${r.d?'✅':'⏰'}</span> ${r.t}</div>`).join('')}<h2 style='margin-top:14px'>💬 משוב מהמנהל</h2>${fbk.map(f=>`<div class='alert' style='border-right-color:var(--ok)'>${f}</div>`).join('')}</div><div class='card rf'><h2>📣 דיווח למנהל</h2>${sl('סוג דיווח','rk',['חסר חומר','תקלה בציוד','בעיית בטיחות','שאלה','משוב על היום'])}<label style='margin-top:10px'>איך היה היום?<select id='rm'><option>😀 יום מצוין</option><option>😐 רגיל</option><option>😟 קשה</option></select></label><label style='margin-top:10px'>הודעה<textarea id='rt' rows='3'></textarea></label><button class='btn' style='margin-top:10px' onclick='sendR()'>שליחה למנהל</button></div></div>`}
+function sendR(){const t=$('rt').value.trim();if(!t){toast('כתבו הודעה קצרה');return}inbox.unshift({from:'יוסי כהן',k:$('rk').value,m:$('rm').value,t,time:'עכשיו'});$('rt').value='';renderM();toast('נשלח למנהל ✔')}
+const _r=render;render=function(){_r();renderS1();$('s0').children[2].insertAdjacentHTML('beforebegin',cashCard());renderM()};
+let logs=[{d:'2026-11-01',p:0,by:'יוסי כהן',wx:'☀️ שמשי 24°',crew:12,t:'פילוס ופיזור מצע סוג א׳ בקטע ב׳, הידוק בשלוש שכבות. הקטע מוכן לאספלט.',q:'420 מ״א מצע',mat:'מצע סוג א׳ – 310 טון',eq:'מכבש 10 טון, גריידר',iss:'',ph:[],pc:3,ok:1},{d:'2026-11-01',p:1,by:'אבי לוי',wx:'⛅ מעונן 22°',crew:8,t:'התקנת אריחי מישוש ב-5 מעברי חציה ברחוב ויצמן.',q:'5 הנמכות',mat:'אריחי מישוש – 60 מ״ר',eq:'מסור שולחן',iss:'חסרים אבני שפה, דווח למנהל והוזמנו',ph:[],pc:2,ok:0},{d:'2026-10-29',p:2,by:'משה דהן',wx:'☀️ שמשי 25°',crew:11,t:'הנחת מצע חול ופילוס לקראת ריצוף בקטע א׳.',q:'180 מ״ר',mat:'חול למצעים – 45 טון',eq:'מדחס, מפלס לייזר',iss:'',ph:[],pc:1,ok:1},{d:'2026-10-30',p:3,by:'דוד מזרחי',wx:'🌧️ גשם 18°',crew:6,t:'עבודה חלקית בגלל גשם: חפירת תעלת ניקוז בלבד.',q:'60 מ״א תעלה',mat:'',eq:'באגר',iss:'עיכוב של יום עקב מזג אוויר',ph:[],pc:0,ok:1}];
+let lfl=-1;
+const lcard=(l,i)=>`<div class='card'><div class='hd' style='margin-bottom:6px'><div><b>${dt(l.d)}</b> · ${new Date(l.d).toLocaleDateString('he-IL',{weekday:'long'})}</div><span class='tag ${l.ok?'t-ok':'t-w'}'>${l.ok?'אושר':'ממתין לאישור'}</span></div><div style='color:var(--mu);font-size:.85rem;margin-bottom:8px'>${projects[l.p].n} · ${l.by} · ${l.wx} · ${l.crew} עובדים</div><p style='margin:0 0 8px'>${l.t}</p>${l.q?row('כמויות שבוצעו',l.q):''}${l.mat?row('חומרים',l.mat):''}${l.eq?row('ציוד',l.eq):''}${l.iss?`<div class='alert' style='margin:8px 0'>⚠️ ${l.iss}</div>`:''}<div style='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px'>${l.ph.map(s=>`<img src='${s}' alt='' style='width:84px;height:84px;object-fit:cover;border-radius:8px'>`).join('')}${Array.from({length:l.pc||0},()=>`<div style='width:84px;height:84px;border-radius:8px;background:var(--bd);display:flex;align-items:center;justify-content:center;font-size:1.6rem'>📷</div>`).join('')}</div>${l.ok?'':`<button class='btn' style='margin-top:10px;width:auto;padding:8px 16px' onclick='logs[${i}].ok=1;renderL()'>✔ אשר רישום</button>`}</div>`;
+function renderL(){const L=logs.filter(l=>lfl<0||l.p===lfl).sort((a,b)=>b.d.localeCompare(a.d));
+$('s7').innerHTML=`<div class='hd' style='flex-wrap:wrap;gap:8px'><h2 style='margin:0'>📒 יומן ביצוע</h2><div style='display:flex;gap:8px'><select style='width:auto' onchange='lfl=+this.value;renderL()'><option value='-1'>כל הפרויקטים</option>${projects.map((p,i)=>`<option value='${i}' ${i===lfl?'selected':''}>${p.n}</option>`).join('')}</select><button class='btn' style='width:auto;padding:9px 16px' onclick='logForm()'>➕ רישום חדש</button></div></div><div class='grid' style='margin-bottom:12px'><div class='card kpi' style='margin:0'><b>${logs.length}</b><span>רישומים</span></div><div class='card kpi' style='margin:0'><b>${logs.filter(l=>!l.ok).length}</b><span>ממתינים לאישור</span></div><div class='card kpi' style='margin:0'><b style='color:var(--bad)'>${logs.filter(l=>l.iss).length}</b><span>תקלות וחריגים</span></div><div class='card kpi' style='margin:0'><b>${logs.reduce((a,l)=>a+l.ph.length+(l.pc||0),0)}</b><span>תמונות מהשטח</span></div></div>${L.length?L.map(l=>lcard(l,logs.indexOf(l))).join(''):`<p style='color:var(--mu)'>אין רישומים לפרויקט הזה</p>`}<p style='color:var(--mu);font-size:.85rem'>כל יום עבודה מתועד: מי היה, מה בוצע, מה נצרך, מה הפריע, עם תמונות. זה מסמך שאפשר להציג ללקוח ולעירייה כשיש מחלוקת על כמויות או עיכובים.</p>`}
+function logForm(){openM(`<div class='hd'><h2 style='margin:0'>📒 רישום חדש ביומן</h2><button class='x' onclick='closeM()'>✕</button></div><div class='frm'><label>פרויקט<select id='lp'>${projects.map((p,i)=>`<option value='${i}' ${i===lfl?'selected':''}>${p.n}</option>`).join('')}</select></label>${fi('תאריך','ld','date','2026-11-01')}${sl('מזג אוויר','lw',['☀️ שמשי','⛅ מעונן','🌧️ גשם','💨 רוחות'])}${fi('עובדים באתר','lc','number','10')}${fi('כמויות שבוצעו','lq')}${fi('חומרים שנצרכו','lm')}${fi('ציוד בשימוש','le')}${sl('מדווח','lb',workers.map(w=>w.n))}</div><label style='margin-top:10px'>מה בוצע היום<textarea id='lt' rows='3'></textarea></label>${fi('תקלות / חריגים (אם יש)','li')}<label style='margin-top:10px'>תמונות מהשטח (עד 4)<input id='lfi' type='file' accept='image/*' multiple></label><button class='btn' style='margin-top:14px' onclick='addL()'>שמור ביומן</button>`)}
+function addL(){const t=$('lt').value.trim();if(!t){toast('נא לתאר מה בוצע');return}if(new Date($('ld').value).getDay()===6){toast('שבת – לא נרשם יום עבודה בשבת, בחרו תאריך אחר');return}const fs=[...$('lfi').files].slice(0,4);Promise.all(fs.map(f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=()=>r('');x.readAsDataURL(f)}))).then(ph=>{logs.push({d:$('ld').value,p:+$('lp').value,by:$('lb').value,wx:$('lw').value,crew:+$('lc').value||0,t,q:$('lq').value,mat:$('lm').value,eq:$('le').value,iss:$('li').value,ph:ph.filter(Boolean),pc:0,ok:0});closeM();renderL();go(7);toast('נשמר ביומן ✔')})}
+const _r2=render;render=function(){_r2();renderL()};
 
+let notes=[{to:'יוסי כהן',t:fbk[0],time:'אתמול'},{to:'יוסי כהן',t:fbk[1],time:'לפני יומיים'},{to:'דוד מזרחי',t:'דוד, לא להתחיל חפירה בקטע ב׳ לפני אישור הרשות. אני מטפל בזה.',time:'אתמול'}];
+function mSend(src){const w=src==='w'?wn():$('nw').value,el=$(src==='w'?'dnt':'nt'),t=el.value.trim();if(!t){toast('כתבו הערה קצרה');return}notes.unshift({to:w,t,time:'עכשיו'});el.value='';renderM();if($('wov').classList.contains('on'))wk();toast('נשלח ל'+w+' ✔')}
+let wsel=0,sh={},wtm=null,wdr='';
+const wn=()=>workers[wsel].n,mm=ms=>{const t=Math.floor(ms/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+function wOpen(){$('wov').classList.add('on');wk();clearInterval(wtm);wtm=setInterval(()=>{const e=$('wtm'),x=sh[wn()];if(e&&x&&x.on)e.textContent=mm(Date.now()-x.t0)},1000)}
+function wClose(){$('wov').classList.remove('on');clearInterval(wtm)}
+function wShift(){const n=wn(),x=sh[n]||(sh[n]={on:0,t0:0,tot:0});if(x.on){x.tot+=Date.now()-x.t0;x.on=0;toast('המשמרת נרשמה והשעות נשלחו למנהל ✔')}else{x.on=1;x.t0=Date.now();toast('המשמרת התחילה, עבודה נעימה')}wk()}
+function wTg(i){const t=tasks[i];t.d^=1;projects[t.p].td+=t.d?1:-1;render();wk();toast(t.d?'סומן כבוצע, המנהל רואה את זה מיד ✔':'המשימה חזרה לפתוחות')}
+function wSend(){const t=$('rt').value.trim();if(!t){toast('כתבו הודעה קצרה');return}inbox.unshift({from:wn(),k:$('rk').value,m:$('rm').value,t,time:'עכשיו'});wdr='';renderM();wk();toast('נשלח למנהל ✔')}
+function wPh(inp){const f=inp.files[0];if(!f)return;let p=projects.findIndex(q=>q.m===wn());if(p<0)p=0;logs.unshift({d:'2026-11-01',p,by:wn(),wx:'—',crew:0,t:'תמונה מהשטח נשלחה מהטלפון',q:'',mat:'',eq:'',iss:'',ph:[URL.createObjectURL(f)],pc:0,ok:0});renderL();wk();toast('התמונה נשמרה ביומן הביצוע ✔')}
+function wk(){if($('rt'))wdr=$('rt').value;const n=wn(),mine=tasks.map((t,i)=>[t,i]).filter(x=>x[0].w===n),dn=mine.filter(x=>x[0].d).length,pc=mine.length?Math.round(dn/mine.length*100):0,x=sh[n]||{on:0,tot:0},msgs=inbox.filter(m=>m.from===n).slice(0,3);
+$('wbd').innerHTML=`<div class='hd'><h2 style='margin:0'>📱 הדגמה נפרדת: ממשק עובד</h2><button class='x' onclick='wClose()'>✕</button></div><label style='margin:0 0 10px'>הצג כעובד: <select onchange='wsel=+this.value;wk()' style='width:auto'>${workers.map((w,i)=>`<option value='${i}' ${i===wsel?'selected':''}>${w.n}</option>`).join('')}</select></label>
+<div class='two'><div class='phone'><b>שלום ${n.split(' ')[0]} 👷</b><div style='color:var(--mu);font-size:.85rem'>${mine.length?projects[mine[0][0].p].n.split(' – ')[0]:'אין משימות כרגע'}</div>
+<button class='btn' style='margin:10px 0;background:${x.on?'var(--bad)':'var(--ok)'}' onclick='wShift()'>${x.on?'⏹ סיום משמרת · <span id="wtm">'+mm(Date.now()-x.t0)+'</span>':'▶ התחלת משמרת'}</button>
+<div style='display:flex;justify-content:space-between;font-size:.85rem'><span>משימות היום</span><b>${dn}/${mine.length}</b></div><div class='bar'><i style='width:${pc}%'></i></div>
+${mine.map(([t,i])=>`<label class='task ${t.d?'done':''}'><input type='checkbox' ${t.d?'checked':''} onchange='wTg(${i})'> ${t.t}${t.u?' 🔴':''}</label>`).join('')||'<p style="color:var(--mu)">אין משימות. המנהל יוכל לשייך מהמסך שלו.</p>'}
+<h2 style='margin:14px 0 6px;font-size:1rem'>💬 מהמנהל</h2>${notes.filter(x=>x.to===n).map(x=>`<div class='alert' style='border-right-color:var(--ok);font-size:.88rem'>${x.t}<div style='color:var(--mu);font-size:.75rem'>${x.time}</div></div>`).join('')||'<p style="color:var(--mu);font-size:.85rem">אין הודעות חדשות</p>'}<h2 style='margin:14px 0 6px;font-size:1rem'>🔔 תזכורות</h2>${rem.map((r,i)=>`<div class='task ${r.d?'done':''}' onclick='rem[${i}].d^=1;wk()'><span>${r.d?'✅':'⏰'}</span> ${r.t}</div>`).join('')}<div style='margin-top:10px'><button class='chip' onclick='$("rk").value="חסר חומר";$("rt").focus()'>📦 בקשת חומר</button><button class='chip' onclick='$("rk").value="תקלה בציוד";$("rt").focus()'>🔧 תקלה</button><label class='chip' style='margin-bottom:0'>📷 צילום<input type='file' accept='image/*' capture='environment' hidden onchange='wPh(this)'></label></div>
+<div style='margin-top:8px'>${sl('סוג דיווח','rk',['חסר חומר','תקלה בציוד','בעיית בטיחות','שאלה','משוב על היום'])}<label>איך היה היום?<select id='rm'><option>😀 יום מצוין</option><option>😐 רגיל</option><option>😟 קשה</option></select></label><label>הודעה<textarea id='rt' rows='2' oninput='wdr=this.value'>${wdr}</textarea></label><button class='btn' style='margin-top:8px' onclick='wSend()'>שליחה למנהל</button></div></div>
+<div><div class='card'><h2>👔 מה המנהל רואה עכשיו</h2>${row('משימות שהושלמו',dn+' מתוך '+mine.length)}${row('סטטוס משמרת',x.on?'🟢 באתר':x.tot?'✅ הסתיימה · '+mm(x.tot):'⚪ עוד לא התחילה')}${row('הודעות פתוחות מהעובד',msgs.length)}${msgs.map(m=>`<div class='alert w'><b>${m.k}</b> · ${m.time}<br>${m.t}</div>`).join('')}</div><div class='card'><h2>✍️ כתבו כמנהל ל${n.split(' ')[0]}</h2><textarea id='dnt' rows='2' placeholder='הערה, משוב או הוראה לעובד'></textarea><button class='btn' style='margin-top:8px' onclick='mSend("w")'>שליחה לעובד</button></div><div class='card'><p style='margin:0;color:var(--mu)'>נסו: סמנו משימה, התחילו משמרת, שלחו הודעה. סגרו את החלון ופתחו "ממשק מנהל" ו"יומן ביצוע", הכול מתעדכן שם.</p></div></div></div>`}
+tabs.push('ממשק מנהל');tabs.push('יומן ביצוע');$('nav').innerHTML=tabs.map((t,i)=>`<button onclick='go(${i})' ${i===4?"style='display:none'":''}>${t}</button>`).join('');render();go(0);
+</script>
+</body>
+</html>
